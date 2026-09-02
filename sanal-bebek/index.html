@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>🌸 Sanal Bebek Tamagotchi 🐰</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #fde2e4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      user-select: none;
+    }
+
+    /* Tamagotchi Gövdesi */
+    .device {
+      background: #ffffff;
+      padding: 30px 24px;
+      border-radius: 50px;
+      border: 5px solid #ffccd5;
+      box-shadow: 0 15px 35px rgba(244, 143, 177, 0.35);
+      width: 360px;
+      text-align: center;
+      position: relative;
+    }
+
+    h2 {
+      margin: 0 0 15px 0;
+      color: #c9184a;
+      font-size: 22px;
+    }
+
+    /* Dijital Ekran */
+    .screen {
+      background: #fff0f3;
+      border: 3px solid #ffb3c1;
+      border-radius: 30px;
+      padding: 20px 15px;
+      margin-bottom: 20px;
+      position: relative;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Karakter Emojisi */
+    #pet {
+      font-size: 80px;
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    /* Zıplama Animasyonu */
+    .bounce {
+      animation: jump 0.4s ease alternate 2;
+    }
+
+    @keyframes jump {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-20px); }
+    }
+
+    #status-text {
+      margin-top: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #800f2f;
+      min-height: 22px;
+    }
+
+    /* Durum Barları */
+    .stats {
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: #a4133c;
+    }
+
+    .bar-bg {
+      width: 190px;
+      height: 14px;
+      background: #ffe5ec;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #ffb3c1;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: #ff4d6d;
+      width: 100%;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    /* Butonlar */
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .action-btn {
+      padding: 12px 6px;
+      font-size: 13px;
+      font-weight: bold;
+      border: none;
+      border-radius: 16px;
+      background-color: #ffe5ec;
+      color: #ff4d6d;
+      cursor: pointer;
+      box-shadow: 0 4px #ffb3c1;
+      transition: all 0.1s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .action-btn span {
+      font-size: 22px;
+    }
+
+    .action-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px #ffb3c1;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="device">
+    <h2>Pamuk 🎀</h2>
+
+    <div class="screen">
+      <div id="pet">🐰</div>
+      <div id="status-text">Çok mutluyum! ✨</div>
+    </div>
+
+    <!-- Durum Göstergeleri -->
+    <div class="stats">
+      <div class="stat-row">
+        <span>Açlık 🥕</span>
+        <div class="bar-bg"><div id="hunger-bar" class="bar-fill"></div></div>
+      </div>
+      <div class="stat-row">
+        <span>Mutluluk 💖</span>
+        <div class="bar-bg"><div id="happy-bar" class="bar-fill"></div></div>
+      </div>
+      <div class="stat-row">
+        <span>Enerji ⚡</span>
+        <div class="bar-bg"><div id="energy-bar" class="bar-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Etkileşim Butonları -->
+    <div class="actions">
+      <button class="action-btn" id="btn-feed" onclick="feed()">
+        <span>🥕</span> Besle
+      </button>
+      <button class="action-btn" id="btn-play" onclick="play()">
+        <span>🎾</span> Oyna
+      </button>
+      <button class="action-btn" id="btn-sleep" onclick="toggleSleep()">
+        <span id="sleep-icon">💤</span> <span id="sleep-label">Uyut</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Durum Değişkenleri (State)
+    let hunger = 100;
+    let happiness = 100;
+    let energy = 100;
+    let isSleeping = false;
+
+    // DOM Referansları
+    const petEl = document.getElementById('pet');
+    const statusEl = document.getElementById('status-text');
+    const hungerBar = document.getElementById('hunger-bar');
+    const happyBar = document.getElementById('happy-bar');
+    const energyBar = document.getElementById('energy-bar');
+    const btnFeed = document.getElementById('btn-feed');
+    const btnPlay = document.getElementById('btn-play');
+    const sleepIcon = document.getElementById('sleep-icon');
+    const sleepLabel = document.getElementById('sleep-label');
+
+    // Barları ve Karakter Modunu Güncelle
+    function updateUI() {
+      hungerBar.style.width = hunger + '%';
+      happyBar.style.width = happiness + '%';
+      energyBar.style.width = energy + '%';
+
+      // Renk uyarısı (değer %30'un altına düşerse koyulaşsın)
+      hungerBar.style.backgroundColor = hunger < 30 ? '#d90429' : '#ff4d6d';
+      happyBar.style.backgroundColor = happiness < 30 ? '#d90429' : '#ff4d6d';
+      energyBar.style.backgroundColor = energy < 30 ? '#d90429' : '#ff4d6d';
+
+      if (isSleeping) {
+        petEl.textContent = '😴';
+        statusEl.textContent = 'Mışıl mışıl uyuyor... Zzz';
+        return;
+      }
+
+      // Karakterin Duygu Durumu Algoritması
+      if (hunger <= 0 || happiness <= 0 || energy <= 0) {
+        petEl.textContent = '🪦';
+        statusEl.textContent = 'Pamuk bayıldı... Yeniden başlatın!';
+      } else if (hunger < 30) {
+        petEl.textContent = '🥺';
+        statusEl.textContent = 'Karnım çok acıktı... 🥕';
+      } else if (energy < 30) {
+        petEl.textContent = '🥱';
+        statusEl.textContent = 'Çok uykum geldi... 💤';
+      } else if (happiness < 30) {
+        petEl.textContent = '😿';
+        statusEl.textContent = 'Benimle ilgilenir misin? 💕';
+      } else {
+        petEl.textContent = '🐰';
+        statusEl.textContent = 'Keyfim yerinde! 🌸';
+      }
+    }
+
+    function animatePet() {
+      petEl.classList.remove('bounce');
+      void petEl.offsetWidth; // Yeniden tetikleme hilesi
+      petEl.classList.add('bounce');
+    }
+
+    // Aksiyon Fonksiyonları
+    function feed() {
+      if (isSleeping) return;
+      hunger = Math.min(100, hunger + 20);
+      animatePet();
+      updateUI();
+    }
+
+    function play() {
+      if (isSleeping) return;
+      if (energy < 15) {
+        statusEl.textContent = 'Oynamak için çok yorgunum... 🥱';
+        return;
+      }
+      happiness = Math.min(100, happiness + 20);
+      energy = Math.max(0, energy - 15);
+      animatePet();
+      updateUI();
+    }
+
+    function toggleSleep() {
+      isSleeping = !isSleeping;
+      btnFeed.disabled = isSleeping;
+      btnPlay.disabled = isSleeping;
+
+      if (isSleeping) {
+        sleepIcon.textContent = '☀️';
+        sleepLabel.textContent = 'Uyandır';
+      } else {
+        sleepIcon.textContent = '💤';
+        sleepLabel.textContent = 'Uyut';
+      }
+      updateUI();
+    }
+
+    // Yaşam Döngüsü (Her 2 saniyede bir sayaç çalışır)
+    setInterval(() => {
+      if (hunger <= 0 && happiness <= 0 && energy <= 0) return;
+
+      if (isSleeping) {
+        // Uyurken enerji dolar, açlık yavaşça azalır
+        energy = Math.min(100, energy + 8);
+        hunger = Math.max(0, hunger - 2);
+        if (energy >= 100) toggleSleep(); // Enerji dolunca kendiliğinden uyansın
+      } else {
+        // Uyanıkken zamanla değerler eksilir
+        hunger = Math.max(0, hunger - 4);
+        happiness = Math.max(0, happiness - 3);
+        energy = Math.max(0, energy - 2);
+      }
+
+      updateUI();
+    }, 2000);
+
+    updateUI();
+  </script>
+</body>
+</html>

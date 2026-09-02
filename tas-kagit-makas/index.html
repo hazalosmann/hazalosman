@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>🌸 Taş Kağıt Makas Oyunu 🌸</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #fde2e4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Arka Plandaki Şirin Süslemeler */
+    .bg-deco {
+      position: absolute;
+      user-select: none;
+      opacity: 0.6;
+      font-size: 50px;
+      z-index: 1;
+    }
+    .d1 { top: 30px; left: 40px; }
+    .d2 { bottom: 40px; left: 50px; font-size: 60px; }
+    .d3 { top: 40px; right: 50px; font-size: 55px; }
+    .d4 { bottom: 30px; right: 40px; }
+
+    /* Oyun Kartı */
+    .game-card {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 30px;
+      box-shadow: 0 15px 35px rgba(244, 143, 177, 0.35);
+      border: 4px solid #ffccd5;
+      text-align: center;
+      width: 380px;
+      position: relative;
+      z-index: 10;
+    }
+
+    h2 {
+      color: #c9184a;
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    /* Skor Tablosu */
+    .score-board {
+      display: flex;
+      justify-content: space-around;
+      background-color: #fff0f3;
+      border: 2px solid #ffb3c1;
+      border-radius: 20px;
+      padding: 12px;
+      margin-bottom: 25px;
+    }
+
+    .score-box {
+      font-weight: bold;
+      color: #ff4d6d;
+      font-size: 16px;
+    }
+
+    .score-box span {
+      display: block;
+      font-size: 26px;
+      color: #a4133c;
+    }
+
+    /* Karşılaşma Alanı */
+    .battle-arena {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-bottom: 20px;
+      height: 90px;
+    }
+
+    .choice-display {
+      font-size: 55px;
+      background-color: #ffe5ec;
+      width: 85px;
+      height: 85px;
+      line-height: 85px;
+      border-radius: 50%;
+      border: 3px dashed #ffb3c1;
+      transition: transform 0.2s ease;
+    }
+
+    .vs-text {
+      font-weight: 900;
+      color: #ff758f;
+      font-size: 20px;
+    }
+
+    /* Sonuç Mesajı */
+    #result-message {
+      font-size: 18px;
+      font-weight: bold;
+      color: #800f2f;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    /* Seçim Butonları */
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 12px 0;
+      font-size: 28px;
+      border: none;
+      border-radius: 18px;
+      background-color: #ffe5ec;
+      cursor: pointer;
+      box-shadow: 0 4px #ffb3c1;
+      transition: all 0.1s ease;
+    }
+
+    .action-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px #ffb3c1;
+    }
+
+    /* Sıfırlama Butonu */
+    .reset-btn {
+      margin-top: 20px;
+      background: none;
+      border: none;
+      color: #ff758f;
+      text-decoration: underline;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Arka Plan Süsleri -->
+  <div class="bg-deco d1">🌸</div>
+  <div class="bg-deco d2">💖</div>
+  <div class="bg-deco d3">✨</div>
+  <div class="bg-deco d4">🎀</div>
+
+  <!-- Oyun Alanı -->
+  <div class="game-card">
+    <h2>Taş • Kağıt • Makas</h2>
+
+    <!-- Skor -->
+    <div class="score-board">
+      <div class="score-box">
+        Sen
+        <span id="player-score">0</span>
+      </div>
+      <div class="score-box">
+        Bilgisayar
+        <span id="comp-score">0</span>
+      </div>
+    </div>
+
+    <!-- Karşılaşma Görünümü -->
+    <div class="battle-arena">
+      <div class="choice-display" id="player-hand">❔</div>
+      <div class="vs-text">VS</div>
+      <div class="choice-display" id="comp-hand">❔</div>
+    </div>
+
+    <!-- Sonuç Yazısı -->
+    <div id="result-message">Bir hamle seç ve başla! 💕</div>
+
+    <!-- Hamle Butonları -->
+    <div class="btn-group">
+      <button class="action-btn" title="Taş" onclick="play('tas')">🪨</button>
+      <button class="action-btn" title="Kağıt" onclick="play('kagit')">📄</button>
+      <button class="action-btn" title="Makas" onclick="play('makas')">✂️</button>
+    </div>
+
+    <button class="reset-btn" onclick="resetGame()">Skoru Sıfırla</button>
+  </div>
+
+  <script>
+    let playerScore = 0;
+    let compScore = 0;
+
+    const emojiMap = {
+      tas: '🪨',
+      kagit: '📄',
+      makas: '✂️'
+    };
+
+    function play(playerChoice) {
+      // 1. Bilgisayarın rastgele seçimi
+      const choices = ['tas', 'kagit', 'makas'];
+      const compChoice = choices[Math.floor(Math.random() * choices.length)];
+
+      // 2. Seçimleri ekrana emojilerle yansıt
+      document.getElementById('player-hand').textContent = emojiMap[playerChoice];
+      document.getElementById('comp-hand').textContent = emojiMap[compChoice];
+
+      // 3. Kazananı belirleme mantığı (1. sınıf algoritma mantığı: if / else if / else)
+      const resultEl = document.getElementById('result-message');
+
+      if (playerChoice === compChoice) {
+        resultEl.textContent = "Berabere kaldınız! 🤝";
+        resultEl.style.color = "#ff758f";
+      } 
+      else if (
+        (playerChoice === 'tas' && compChoice === 'makas') ||
+        (playerChoice === 'kagit' && compChoice === 'tas') ||
+        (playerChoice === 'makas' && compChoice === 'kagit')
+      ) {
+        playerScore++;
+        resultEl.textContent = "Tebrikler, sen kazandın! 🥳💖";
+        resultEl.style.color = "#2b9348";
+      } 
+      else {
+        compScore++;
+        resultEl.textContent = "Bu turu bilgisayar aldı! 😿";
+        resultEl.style.color = "#d90429";
+      }
+
+      // 4. Skor tablosunu güncelle
+      document.getElementById('player-score').textContent = playerScore;
+      document.getElementById('comp-score').textContent = compScore;
+    }
+
+    function resetGame() {
+      playerScore = 0;
+      compScore = 0;
+      document.getElementById('player-score').textContent = 0;
+      document.getElementById('comp-score').textContent = 0;
+      document.getElementById('player-hand').textContent = '❔';
+      document.getElementById('comp-hand').textContent = '❔';
+      document.getElementById('result-message').textContent = 'Skor sıfırlandı, haydi tekrar! ✨';
+      document.getElementById('result-message').style.color = '#800f2f';
+    }
+  </script>
+</body>
+</html>

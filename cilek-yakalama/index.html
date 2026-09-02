@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>🍓 Çilek & Kalp Yakalama Oyunu 💖</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #fde2e4;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Üst Bilgi Paneli */
+    .dashboard {
+      width: 420px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 12px 24px;
+      border-radius: 20px 20px 0 0;
+      border: 4px solid #ffccd5;
+      border-bottom: none;
+      box-shadow: 0 -4px 15px rgba(244, 143, 177, 0.2);
+    }
+
+    .stat-box {
+      font-size: 18px;
+      font-weight: 700;
+      color: #c9184a;
+    }
+
+    .stat-box span {
+      font-size: 22px;
+      color: #800f2f;
+    }
+
+    /* Oyun Alanı */
+    #gameArea {
+      position: relative;
+      width: 420px;
+      height: 520px;
+      background: linear-gradient(180deg, #fff0f3 0%, #ffe5ec 100%);
+      border: 4px solid #ffccd5;
+      border-radius: 0 0 25px 25px;
+      box-shadow: 0 15px 35px rgba(244, 143, 177, 0.35);
+      overflow: hidden;
+      cursor: none; /* Mouse imlecini gizle */
+    }
+
+    /* Sepet */
+    #basket {
+      position: absolute;
+      bottom: 12px;
+      left: 175px;
+      width: 70px;
+      height: 45px;
+      font-size: 42px;
+      line-height: 45px;
+      text-align: center;
+      pointer-events: none;
+      transition: transform 0.05s ease-out;
+    }
+
+    /* Düşen Nesneler */
+    .item {
+      position: absolute;
+      font-size: 32px;
+      pointer-events: none;
+    }
+
+    /* Oyun Bitti Ekranı */
+    #gameOverScreen {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 240, 243, 0.92);
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+    }
+
+    #gameOverScreen h2 {
+      color: #c9184a;
+      margin: 0 0 10px 0;
+      font-size: 28px;
+    }
+
+    #gameOverScreen p {
+      color: #800f2f;
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .play-btn {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 20px;
+      background-color: #ff4d6d;
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px #a4133c;
+      transition: all 0.1s ease;
+    }
+
+    .play-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px #a4133c;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard">
+    <div class="stat-box">Puan: <span id="score">0</span> 🍓</div>
+    <div class="stat-box">Can: <span id="lives">❤️❤️❤️</span></div>
+  </div>
+
+  <div id="gameArea">
+    <div id="basket">🧺</div>
+
+    <div id="gameOverScreen">
+      <h2>Oyun Bitti! 🌸</h2>
+      <p>Toplam Puan: <span id="finalScore">0</span></p>
+      <button class="play-btn" onclick="startGame()">Tekrar Oyna</button>
+    </div>
+  </div>
+
+  <script>
+    const gameArea = document.getElementById('gameArea');
+    const basket = document.getElementById('basket');
+    const scoreEl = document.getElementById('score');
+    const livesEl = document.getElementById('lives');
+    const gameOverScreen = document.getElementById('gameOverScreen');
+    const finalScoreEl = document.getElementById('finalScore');
+
+    let score = 0;
+    let lives = 3;
+    let gameInterval;
+    let spawnInterval;
+    let isPlaying = false;
+    let items = [];
+
+    const basketWidth = 70;
+    const gameWidth = 420;
+    const gameHeight = 520;
+
+    // Sepeti fareyle takip ettirme
+    gameArea.addEventListener('mousemove', (e) => {
+      if (!isPlaying) return;
+      const rect = gameArea.getBoundingClientRect();
+      let x = e.clientX - rect.left - (basketWidth / 2);
+      
+      // Sepeti oyun alanı sınırları içinde tut
+      if (x < 0) x = 0;
+      if (x > gameWidth - basketWidth) x = gameWidth - basketWidth;
+
+      basket.style.left = x + 'px';
+    });
+
+    function spawnItem() {
+      if (!isPlaying) return;
+
+      const types = [
+        { char: '🍓', score: 10, isBomb: false },
+        { char: '💖', score: 20, isBomb: false },
+        { char: '🍓', score: 10, isBomb: false },
+        { char: '💣', score: 0,  isBomb: true }
+      ];
+
+      const itemData = types[Math.floor(Math.random() * types.length)];
+      const el = document.createElement('div');
+      el.className = 'item';
+      el.textContent = itemData.char;
+
+      const x = Math.floor(Math.random() * (gameWidth - 40));
+      el.style.left = x + 'px';
+      el.style.top = '0px';
+
+      gameArea.appendChild(el);
+
+      items.push({
+        el: el,
+        x: x,
+        y: 0,
+        speed: 3 + Math.random() * 2.5,
+        score: itemData.score,
+        isBomb: itemData.isBomb
+      });
+    }
+
+    function gameLoop() {
+      const basketX = parseFloat(basket.style.left) || 175;
+      const basketY = gameHeight - 55;
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        item.y += item.speed;
+        item.el.style.top = item.y + 'px';
+
+        // Çarpışma Testi (Sepet nesneyi yakaladı mı?)
+        if (
+          item.y + 35 >= basketY && 
+          item.y <= basketY + 35 &&
+          item.x + 30 >= basketX && 
+          item.x <= basketX + basketWidth
+        ) {
+          if (item.isBomb) {
+            lives--;
+            updateLives();
+            if (lives <= 0) return endGame();
+          } else {
+            score += item.score;
+            scoreEl.textContent = score;
+          }
+          item.el.remove();
+          items.splice(i, 1);
+          continue;
+        }
+
+        // Nesne yere düştü mü?
+        if (item.y > gameHeight) {
+          if (!item.isBomb) {
+            // Meyveyi kaçırınca can eksilsin
+            lives--;
+            updateLives();
+            if (lives <= 0) return endGame();
+          }
+          item.el.remove();
+          items.splice(i, 1);
+        }
+      }
+    }
+
+    function updateLives() {
+      livesEl.textContent = '❤️'.repeat(Math.max(0, lives));
+    }
+
+    function startGame() {
+      // Temizlik ve sıfırlama
+      items.forEach(i => i.el.remove());
+      items = [];
+      score = 0;
+      lives = 3;
+      scoreEl.textContent = 0;
+      updateLives();
+      gameOverScreen.style.display = 'none';
+      isPlaying = true;
+
+      clearInterval(gameInterval);
+      clearInterval(spawnInterval);
+
+      gameInterval = setInterval(gameLoop, 1000 / 60); // 60 FPS akıcılık
+      spawnInterval = setInterval(spawnItem, 800);      // Her 0.8 saniyede bir yeni nesne
+    }
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(gameInterval);
+      clearInterval(spawnInterval);
+      finalScoreEl.textContent = score;
+      gameOverScreen.style.display = 'flex';
+    }
+
+    startGame();
+  </script>
+</body>
+</html>

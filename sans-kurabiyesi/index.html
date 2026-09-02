@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>🥠 Şans Kurabiyesi • Pastel Lavanta ✨</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #e9d5ff;
+      background-image: radial-gradient(#d8b4fe 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      user-select: none;
+    }
+
+    /* Ana Kart */
+    .card {
+      background: #ffffff;
+      padding: 36px 30px;
+      border-radius: 36px;
+      box-shadow: 0 16px 36px rgba(168, 85, 247, 0.2);
+      border: 4px solid #d8b4fe;
+      text-align: center;
+      width: 440px;
+      position: relative;
+    }
+
+    h2 {
+      margin: 0 0 8px 0;
+      color: #6b21a8;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      margin: 0 0 24px 0;
+      color: #9333ea;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Kurabiye Sahnesi */
+    .cookie-stage {
+      position: relative;
+      height: 150px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    /* Bütün Kurabiye */
+    #wholeCookie {
+      font-size: 95px;
+      transition: transform 0.2s ease;
+      display: inline-block;
+      filter: drop-shadow(0 8px 12px rgba(168, 85, 247, 0.25));
+    }
+
+    #wholeCookie:hover {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    /* Kırılma Parçaları */
+    .broken-part {
+      display: none;
+      font-size: 75px;
+      position: absolute;
+      transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+    }
+
+    .left-part {
+      transform: translateX(0);
+    }
+
+    .right-part {
+      transform: translateX(0);
+    }
+
+    /* Kırılma Animasyonu Sınıfları */
+    .cracked .left-part {
+      display: block;
+      transform: translateX(-65px) rotate(-25deg);
+    }
+
+    .cracked .right-part {
+      display: block;
+      transform: translateX(65px) rotate(25deg);
+    }
+
+    .cracked #wholeCookie {
+      display: none;
+    }
+
+    /* İçinden Çıkan Fal Kağıdı */
+    #paper {
+      opacity: 0;
+      transform: translateY(20px) scale(0.85);
+      background-color: #faf5ff;
+      border: 2px dashed #c084fc;
+      border-radius: 20px;
+      padding: 18px 14px;
+      margin-bottom: 24px;
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+    }
+
+    #paper.reveal {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    #fortuneText {
+      font-size: 15px;
+      color: #581c87;
+      font-weight: 600;
+      line-height: 1.5;
+      margin: 0 0 10px 0;
+    }
+
+    .meta-box {
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid #e9d5ff;
+      padding-top: 8px;
+      font-size: 12px;
+      color: #9333ea;
+      font-weight: bold;
+    }
+
+    /* Tekrar Kır Butonu */
+    .btn-reset {
+      background-color: #d8b4fe;
+      color: #4a044e;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px #a855f7;
+      transition: all 0.1s ease;
+    }
+
+    .btn-reset:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px #a855f7;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Günün Şans Kurabiyesi ✨</h2>
+    <p class="subtitle">Kaderini öğrenmek için kurabiyeye dokun 🥠</p>
+
+    <!-- Kurabiye Alanı -->
+    <div class="cookie-stage" id="cookieStage" onclick="crackCookie()">
+      <div id="wholeCookie">🥠</div>
+      <div class="broken-part left-part">🥟</div>
+      <div class="broken-part right-part">🥟</div>
+    </div>
+
+    <!-- Fal Kağıdı -->
+    <div id="paper">
+      <p id="fortuneText">...</p>
+      <div class="meta-box">
+        <span id="luckyNumber">Şanslı Sayı: -</span>
+        <span id="luckyColor">Uğurlu Renk: -</span>
+      </div>
+    </div>
+
+    <button class="btn-reset" onclick="resetCookie()">Yeni Bir Kurabiye Al ↻</button>
+  </div>
+
+  <script>
+    // Fal, tavsiye ve renk veri havuzu (Diziler ve Nesneler)
+    const fortunes = [
+      "Bugün yazdığın kodlar ilk denemede hatasız derlenecek! 💻✨",
+      "Küçük bir kahve molası, aklındaki en karmaşık algoritmayı çözecek. ☕💡",
+      "Karşına çıkan engeller sadece tecrübe puanını artırmak için var. 🌟",
+      "Bugün iç sesini dinle; yeni bir şey öğrenmek için mükemmel bir gün! 📚🌸",
+      "Syntax hatası gibi görünen şeyler bazen hayatın tatlı sürprizleridir. 🐞🎀",
+      "Yakında beklemediğin birinden çok motive edici bir destek alacaksın. 💕",
+      "Disiplin ve sabır, yetenekten çok daha hızlı yol aldırır. İlerle! 🚀"
+    ];
+
+    const luckyColors = ["Lavanta Moru 💜", "Bebek Mavisi 🩵", "Pudra Pembe 🌸", "Pastel Sarı 🍯", "Nane Yeşili 🌿"];
+
+    let isCracked = false;
+
+    const cookieStage = document.getElementById('cookieStage');
+    const paper = document.getElementById('paper');
+    const fortuneText = document.getElementById('fortuneText');
+    const luckyNumber = document.getElementById('luckyNumber');
+    const luckyColor = document.getElementById('luckyColor');
+
+    function crackCookie() {
+      if (isCracked) return;
+      isCracked = true;
+
+      // 1. Kırılma görsel durumunu aç
+      cookieStage.classList.add('cracked');
+
+      // 2. Rastgele veri çekme
+      const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+      const randomNum = Math.floor(Math.random() * 99) + 1;
+      const randomCol = luckyColors[Math.floor(Math.random() * luckyColors.length)];
+
+      fortuneText.textContent = `"${randomFortune}"`;
+      luckyNumber.textContent = `Şanslı Sayı: ${randomNum}`;
+      luckyColor.textContent = `Renk: ${randomCol}`;
+
+      // 3. Kağıdı hafif gecikmeyle yukarı süzdür
+      setTimeout(() => {
+        paper.classList.add('reveal');
+      }, 250);
+    }
+
+    function resetCookie() {
+      isCracked = false;
+      paper.classList.remove('reveal');
+      cookieStage.classList.remove('cracked');
+    }
+  </script>
+</body>
+</html>

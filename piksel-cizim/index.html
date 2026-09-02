@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>🎨 Pastel Mint Piksel Çizim Defteri 🌿</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #d8f3dc;
+      background-image: radial-gradient(#b7e4c7 2px, transparent 2px);
+      background-size: 26px 26px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      user-select: none;
+      padding: 20px;
+    }
+
+    /* Ana Çizim Kartı */
+    .studio-card {
+      background: #fdfbf7;
+      padding: 30px;
+      border-radius: 36px;
+      border: 4px solid #b7e4c7;
+      box-shadow: 0 16px 36px rgba(64, 145, 108, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 440px;
+    }
+
+    h2 {
+      margin: 0 0 16px 0;
+      color: #2d6a4f;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Renk Paleti */
+    .palette {
+      display: flex;
+      gap: 10px;
+      background: #ffffff;
+      padding: 10px 16px;
+      border-radius: 20px;
+      border: 2px solid #b7e4c7;
+      margin-bottom: 20px;
+    }
+
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.15);
+    }
+
+    .color-swatch.active {
+      border-color: #2d6a4f;
+      transform: scale(1.15);
+    }
+
+    /* 16x16 Piksel Çizim Izgarası */
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      grid-template-rows: repeat(16, 1fr);
+      width: 320px;
+      height: 320px;
+      background: #ffffff;
+      border: 3px solid #74c69d;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(82, 183, 136, 0.15);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .pixel {
+      background-color: #ffffff;
+      border: 0.5px solid #f0fdf4;
+      cursor: crosshair;
+    }
+
+    /* Araç ve Aksiyon Butonları */
+    .actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 6px;
+      border: none;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.1s ease;
+    }
+
+    .btn-tool {
+      background: #e8f5e9;
+      color: #2d6a4f;
+      border: 2px solid #b7e4c7;
+    }
+
+    .btn-tool.active {
+      background: #74c69d;
+      color: #ffffff;
+      border-color: #52b788;
+    }
+
+    .btn-download {
+      background: #52b788;
+      color: #ffffff;
+      box-shadow: 0 4px #2d6a4f;
+    }
+
+    .btn-clear {
+      background: #ffd8d8;
+      color: #b93b3b;
+      box-shadow: 0 4px #e59898;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="studio-card">
+    <h2>🎨 Mint Piksel Defteri 🌿</h2>
+
+    <!-- Pastel Renk Paleti -->
+    <div class="palette" id="palette">
+      <div class="color-swatch active" style="background-color: #2d6a4f;" data-color="#2d6a4f"></div>
+      <div class="color-swatch" style="background-color: #52b788;" data-color="#52b788"></div>
+      <div class="color-swatch" style="background-color: #95d5b2;" data-color="#95d5b2"></div>
+      <div class="color-swatch" style="background-color: #ffb4a2;" data-color="#ffb4a2"></div>
+      <div class="color-swatch" style="background-color: #e5989b;" data-color="#e5989b"></div>
+      <div class="color-swatch" style="background-color: #b5838d;" data-color="#b5838d"></div>
+      <div class="color-swatch" style="background-color: #ffb703;" data-color="#ffb703"></div>
+      <div class="color-swatch" style="background-color: #3d405b;" data-color="#3d405b"></div>
+    </div>
+
+    <!-- Piksel Tuvali -->
+    <div class="canvas-grid" id="pixelGrid"></div>
+
+    <!-- Buton Kontrolleri -->
+    <div class="actions">
+      <button class="btn btn-tool" id="btnEraser" onclick="toggleEraser()">🧹 Silgi</button>
+      <button class="btn btn-clear" onclick="clearGrid()">🗑️ Temizle</button>
+      <button class="btn btn-download" onclick="downloadCanvas()">💾 PNG İndir</button>
+    </div>
+  </div>
+
+  <script>
+    const grid = document.getElementById('pixelGrid');
+    const swatches = document.querySelectorAll('.color-swatch');
+    const btnEraser = document.getElementById('btnEraser');
+
+    const gridSize = 16;
+    let currentColor = '#2d6a4f';
+    let isEraser = false;
+    let isMouseDown = false;
+
+    // Farenin basılı tutulduğunu tüm sayfada takip et
+    window.addEventListener('mousedown', () => isMouseDown = true);
+    window.addEventListener('mouseup', () => isMouseDown = false);
+
+    // 16x16 Izgarayı Oluştur
+    for (let i = 0; i < gridSize * gridSize; i++) {
+      const pixel = document.createElement('div');
+      pixel.className = 'pixel';
+
+      // Tıklanınca veya basılı tutulup üzerinden geçilince boya
+      pixel.addEventListener('mousedown', () => paintPixel(pixel));
+      pixel.addEventListener('mouseenter', () => {
+        if (isMouseDown) paintPixel(pixel);
+      });
+
+      grid.appendChild(pixel);
+    }
+
+    function paintPixel(pixel) {
+      pixel.style.backgroundColor = isEraser ? '#ffffff' : currentColor;
+    }
+
+    // Renk Seçimi
+    swatches.forEach(swatch => {
+      swatch.addEventListener('click', () => {
+        isEraser = false;
+        btnEraser.classList.remove('active');
+        swatches.forEach(s => s.classList.remove('active'));
+        swatch.classList.add('active');
+        currentColor = swatch.dataset.color;
+      });
+    });
+
+    // Silgi Modu
+    function toggleEraser() {
+      isEraser = !isEraser;
+      btnEraser.classList.toggle('active', isEraser);
+      if (isEraser) {
+        swatches.forEach(s => s.classList.remove('active'));
+      } else {
+        // En son seçili rengin aktifliğini geri yükle
+        const activeSwatch = Array.from(swatches).find(s => s.dataset.color === currentColor);
+        if (activeSwatch) activeSwatch.classList.add('active');
+      }
+    }
+
+    // Tuvali Sıfırla
+    function clearGrid() {
+      document.querySelectorAll('.pixel').forEach(pixel => {
+        pixel.style.backgroundColor = '#ffffff';
+      });
+    }
+
+    // Çizimi HTML5 Canvas ile PNG Olarak İndirme
+    function downloadCanvas() {
+      const exportCanvas = document.createElement('canvas');
+      const scale = 20; // Pikseller net görünsün diye 320x320 boyutunda ölçekle
+      exportCanvas.width = gridSize * scale;
+      exportCanvas.height = gridSize * scale;
+      const ctx = exportCanvas.getContext('2d');
+
+      const pixels = document.querySelectorAll('.pixel');
+
+      pixels.forEach((pixel, index) => {
+        const x = (index % gridSize) * scale;
+        const y = Math.floor(index / gridSize) * scale;
+        
+        ctx.fillStyle = pixel.style.backgroundColor || '#ffffff';
+        ctx.fillRect(x, y, scale, scale);
+      });
+
+      // Gizli bir indirme bağlantısı oluşturup tetikle
+      const link = document.createElement('a');
+      link.download = 'piksel-resmim.png';
+      link.href = exportCanvas.toDataURL('image/png');
+      link.click();
+    }
+  </script>
+</body>
+</html>

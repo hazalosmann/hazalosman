@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>☁️ Pastel Gökyüzü Piyanosu 🎵</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #e0f2fe;
+      background-image: radial-gradient(#bae6fd 2px, transparent 2px);
+      background-size: 26px 26px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      user-select: none;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Arka Plandaki Bulut Süslemeleri */
+    .cloud-deco {
+      position: absolute;
+      font-size: 55px;
+      opacity: 0.55;
+      user-select: none;
+      z-index: 1;
+    }
+    .c1 { top: 40px; left: 60px; }
+    .c2 { bottom: 50px; left: 70px; font-size: 75px; }
+    .c3 { top: 60px; right: 80px; font-size: 65px; }
+    .c4 { bottom: 40px; right: 60px; }
+
+    /* Piyano Gövdesi */
+    .piano-wrapper {
+      background: #ffffff;
+      padding: 36px 30px;
+      border-radius: 40px;
+      box-shadow: 0 18px 36px rgba(56, 189, 248, 0.22);
+      border: 4px solid #bae6fd;
+      text-align: center;
+      width: 580px;
+      position: relative;
+      z-index: 10;
+    }
+
+    h2 {
+      margin: 0 0 6px 0;
+      color: #0284c7;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .subtitle {
+      margin: 0 0 24px 0;
+      color: #0369a1;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Tuşların Yerleşimi */
+    .piano-keys {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      background-color: #f0f9ff;
+      padding: 20px 14px;
+      border-radius: 26px;
+      border: 2px solid #bae6fd;
+      margin-bottom: 22px;
+    }
+
+    .key {
+      flex: 1;
+      height: 190px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 85%, #e2e8f0 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 6px 0 #94a3b8, 0 8px 12px rgba(148, 163, 184, 0.3);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 14px;
+      transition: all 0.08s ease;
+    }
+
+    .key:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+    }
+
+    /* Tuşa basılma efekti */
+    .key.active, .key:active {
+      transform: translateY(6px);
+      box-shadow: 0 1px 0 #94a3b8;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      border-color: #7dd3fc;
+    }
+
+    .note-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0284c7;
+      margin-bottom: 2px;
+    }
+
+    .keyboard-hint {
+      font-size: 12px;
+      font-weight: bold;
+      color: #94a3b8;
+      background: #f1f5f9;
+      border-radius: 6px;
+      padding: 2px 6px;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* Bilgi / En Son Basılan Nota Alanı */
+    .note-display {
+      background-color: #f0f9ff;
+      border: 2px dashed #7dd3fc;
+      border-radius: 18px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0369a1;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Arka Plan Bulutları -->
+  <div class="cloud-deco c1">☁️</div>
+  <div class="cloud-deco c2">🫧</div>
+  <div class="cloud-deco c3">✨</div>
+  <div class="cloud-deco c4">☁️</div>
+
+  <!-- Piyano Kutusu -->
+  <div class="piano-wrapper">
+    <h2>☁️ Gökyüzü Müzik Kutusu 🎵</h2>
+    <p class="subtitle">Tuşlara tıkla veya klavyeden harflere bas ✨</p>
+
+    <div class="piano-keys">
+      <div class="key" data-note="Do" data-freq="261.63" data-key="a">
+        <span class="note-name">Do</span>
+        <span class="keyboard-hint">A</span>
+      </div>
+      <div class="key" data-note="Re" data-freq="293.66" data-key="s">
+        <span class="note-name">Re</span>
+        <span class="keyboard-hint">S</span>
+      </div>
+      <div class="key" data-note="Mi" data-freq="329.63" data-key="d">
+        <span class="note-name">Mi</span>
+        <span class="keyboard-hint">D</span>
+      </div>
+      <div class="key" data-note="Fa" data-freq="349.23" data-key="f">
+        <span class="note-name">Fa</span>
+        <span class="keyboard-hint">F</span>
+      </div>
+      <div class="key" data-note="Sol" data-freq="392.00" data-key="g">
+        <span class="note-name">Sol</span>
+        <span class="keyboard-hint">G</span>
+      </div>
+      <div class="key" data-note="La" data-freq="440.00" data-key="h">
+        <span class="note-name">La</span>
+        <span class="keyboard-hint">H</span>
+      </div>
+      <div class="key" data-note="Si" data-freq="493.88" data-key="j">
+        <span class="note-name">Si</span>
+        <span class="keyboard-hint">J</span>
+      </div>
+      <div class="key" data-note="İnce Do" data-freq="523.25" data-key="k">
+        <span class="note-name">Do</span>
+        <span class="keyboard-hint">K</span>
+      </div>
+    </div>
+
+    <div class="note-display" id="noteStatus">Bir tuşa basarak müziğe başla! 🎶</div>
+  </div>
+
+  <script>
+    // Web Audio API başlatma
+    let audioCtx = null;
+    const noteStatus = document.getElementById('noteStatus');
+    const keys = document.querySelectorAll('.key');
+
+    // Nota çalma fonksiyonu (Yumuşak sinüs dalgası ile piyano/çan tonu)
+    function playTone(freq, noteName) {
+      // Tarayıcı kısıtlaması nedeniyle ses bağlamını ilk kullanıcı etkileşiminde başlatıyoruz
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      osc.type = 'sine'; // Yumuşak melodi için sinüs dalgası
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      // Sesin sönümlenme eğrisi (Hemen patlayıp yavaşça azalan doğal ses)
+      gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.2);
+
+      osc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.2);
+
+      noteStatus.textContent = `Çalınan Nota: ${noteName} (${Math.round(freq)} Hz) 🎵`;
+    }
+
+    // 1. Fare ile tıklama dinleyicisi
+    keys.forEach(key => {
+      key.addEventListener('mousedown', () => {
+        const freq = parseFloat(key.dataset.freq);
+        const note = key.dataset.note;
+        playTone(freq, note);
+      });
+    });
+
+    // 2. Klavye basış dinleyicisi
+    window.addEventListener('keydown', (e) => {
+      const pressedKey = e.key.toLowerCase();
+      const matchingKey = document.querySelector(`.key[data-key="${pressedKey}"]`);
+
+      if (matchingKey && !e.repeat) {
+        matchingKey.classList.add('active');
+        const freq = parseFloat(matchingKey.dataset.freq);
+        const note = matchingKey.dataset.note;
+        playTone(freq, note);
+      }
+    });
+
+    // Klavye tuşu bırakıldığında basılma efektini kaldır
+    window.addEventListener('keyup', (e) => {
+      const pressedKey = e.key.toLowerCase();
+      const matchingKey = document.querySelector(`.key[data-key="${pressedKey}"]`);
+      if (matchingKey) {
+        matchingKey.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>

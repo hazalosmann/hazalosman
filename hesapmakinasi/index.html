@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Şirin Pembe Hesap Makinesi 🌸</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #fde2e4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Şirin Arka Plan Kalpleri ve Süslemeleri */
+    .heart-deco {
+      position: absolute;
+      user-select: none;
+      opacity: 0.85;
+      z-index: 1;
+      filter: drop-shadow(0 6px 10px rgba(244, 143, 177, 0.4));
+      transition: transform 0.2s ease;
+    }
+
+    .heart-deco:hover {
+      transform: scale(1.15);
+    }
+
+    .h-top-left { top: 40px; left: 60px; font-size: 55px; }
+    .h-bottom-left { bottom: 40px; left: 60px; font-size: 70px; } /* Sol alttaki kalp */
+    .h-top-right { top: 50px; right: 80px; font-size: 50px; }
+    .h-bottom-right { bottom: 45px; right: 65px; font-size: 75px; }
+
+    /* Hesap Makinesi */
+    .calculator {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 24px;
+      border-radius: 30px;
+      box-shadow: 0 15px 35px rgba(244, 143, 177, 0.4);
+      border: 4px solid #ffccd5;
+      width: 320px;
+      position: relative;
+      z-index: 10;
+    }
+
+    #display {
+      width: 100%;
+      height: 60px;
+      background-color: #fff0f3;
+      border: 2px solid #ffb3c1;
+      border-radius: 20px;
+      font-size: 28px;
+      text-align: right;
+      padding: 10px 15px;
+      color: #c9184a;
+      outline: none;
+      margin-bottom: 20px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .btn {
+      height: 55px;
+      border: none;
+      border-radius: 18px;
+      background-color: #ffe5ec;
+      color: #ff4d6d;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px #ffb3c1;
+      transition: all 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px #ffb3c1;
+    }
+
+    .btn.op {
+      background-color: #ffb3c1;
+      color: #ffffff;
+      box-shadow: 0 4px #ff758f;
+    }
+
+    .btn.clear {
+      background-color: #ff8fa3;
+      color: #ffffff;
+      box-shadow: 0 4px #c9184a;
+    }
+
+    .btn.equal {
+      background-color: #ff4d6d;
+      color: #ffffff;
+      grid-row: span 2;
+      height: 122px;
+      box-shadow: 0 4px #a4133c;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dört Köşedeki Şirin Kalpler -->
+  <div class="heart-deco h-top-left">💖</div>
+  <div class="heart-deco h-bottom-left">💗</div> <!-- Sol alttaki büyük kalp -->
+  <div class="heart-deco h-top-right">🌸</div>
+  <div class="heart-deco h-bottom-right">💕</div>
+
+  <!-- Hesap Makinesi Gövdesi -->
+  <div class="calculator">
+    <input type="text" id="display" readonly placeholder="0">
+    <div class="buttons">
+      <button class="btn clear" onclick="clearDisplay()">C</button>
+      <button class="btn op" onclick="appendValue('/')">÷</button>
+      <button class="btn op" onclick="appendValue('*')">×</button>
+      <button class="btn op" onclick="appendValue('-')">-</button>
+
+      <button class="btn" onclick="appendValue('7')">7</button>
+      <button class="btn" onclick="appendValue('8')">8</button>
+      <button class="btn" onclick="appendValue('9')">9</button>
+      <button class="btn op" onclick="appendValue('+')">+</button>
+
+      <button class="btn" onclick="appendValue('4')">4</button>
+      <button class="btn" onclick="appendValue('5')">5</button>
+      <button class="btn" onclick="appendValue('6')">6</button>
+      <button class="btn equal" onclick="calculate()">=</button>
+
+      <button class="btn" onclick="appendValue('1')">1</button>
+      <button class="btn" onclick="appendValue('2')">2</button>
+      <button class="btn" onclick="appendValue('3')">3</button>
+      <button class="btn" onclick="appendValue('0')">0</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+
+    function appendValue(input) {
+      if (display.value === 'Hata :(') clearDisplay();
+      display.value += input;
+    }
+
+    function clearDisplay() {
+      display.value = '';
+    }
+
+    function calculate() {
+      try {
+        if (display.value.trim() !== '') {
+          display.value = eval(display.value);
+        }
+      } catch (error) {
+        display.value = 'Hata :(';
+        setTimeout(clearDisplay, 1200);
+      }
+    }
+  </script>
+</body>
+</html>

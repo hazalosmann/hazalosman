@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>🍵 Pastel Adaçayı Ruh Hali Takvimi 🌿</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #e9edc9;
+      background-image: radial-gradient(#ccd5ae 2px, transparent 2px);
+      background-size: 26px 26px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      user-select: none;
+      padding: 20px;
+    }
+
+    /* Ana Takvim Kartı */
+    .app-card {
+      background: #fefae0;
+      padding: 30px;
+      border-radius: 36px;
+      border: 4px solid #ccd5ae;
+      box-shadow: 0 16px 36px rgba(113, 131, 85, 0.2);
+      width: 440px;
+      position: relative;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin: 0;
+      color: #606c38;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Haftanın Gün Başlıkları */
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-weight: 700;
+      color: #718355;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    /* Takvim Günleri Izgarası */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .day-cell {
+      height: 48px;
+      background-color: #ffffff;
+      border: 2px solid #ccd5ae;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: #606c38;
+      transition: all 0.1s ease;
+      position: relative;
+    }
+
+    .day-cell:hover {
+      background-color: #faedcd;
+      transform: translateY(-2px);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border: none;
+      cursor: default;
+    }
+
+    .day-cell .mood-icon {
+      font-size: 15px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    /* Modal (Not ve Ruh Hali Ekleme Penceresi) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(96, 108, 56, 0.4);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 50;
+    }
+
+    .modal-content {
+      background: #fefae0;
+      border: 4px solid #ccd5ae;
+      border-radius: 30px;
+      padding: 26px;
+      width: 340px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #606c38;
+      margin-bottom: 14px;
+    }
+
+    .mood-selector {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 16px;
+    }
+
+    .mood-btn {
+      font-size: 26px;
+      background: #ffffff;
+      border: 2px solid #ccd5ae;
+      border-radius: 14px;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .mood-btn.selected {
+      border-color: #606c38;
+      background-color: #ccd5ae;
+      transform: scale(1.15);
+    }
+
+    textarea {
+      width: 100%;
+      height: 80px;
+      border-radius: 16px;
+      border: 2px solid #ccd5ae;
+      background-color: #ffffff;
+      padding: 10px;
+      font-size: 13px;
+      color: #283618;
+      outline: none;
+      resize: none;
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-save {
+      flex: 1;
+      background: #a3b18a;
+      color: #ffffff;
+      border: none;
+      padding: 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-close {
+      flex: 1;
+      background: #dad7cd;
+      color: #344e41;
+      border: none;
+      padding: 10px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-card">
+    <div class="header">
+      <h2>🍵 Ruh Hali Takvimi 🌿</h2>
+    </div>
+
+    <div class="weekdays">
+      <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+    </div>
+
+    <div class="days-grid" id="daysGrid"></div>
+  </div>
+
+  <!-- Günlük Düzenleme Penceresi -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+      <div class="modal-title" id="modalDateTitle">Günün Notu</div>
+
+      <div class="mood-selector">
+        <button class="mood-btn" onclick="selectMood('🥰')">🥰</button>
+        <button class="mood-btn" onclick="selectMood('🌿')">🌿</button>
+        <button class="mood-btn" onclick="selectMood('😴')">😴</button>
+        <button class="mood-btn" onclick="selectMood('🌧️')">🌧️</button>
+        <button class="mood-btn" onclick="selectMood('🥳')">🥳</button>
+      </div>
+
+      <textarea id="noteInput" placeholder="Bugün neler hissettin? Minik bir not bırak..."></textarea>
+
+      <div class="modal-actions">
+        <button class="btn-save" onclick="saveEntry()">Kaydet ✨</button>
+        <button class="btn-close" onclick="closeModal()">Vazgeç</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const daysGrid = document.getElementById('daysGrid');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalDateTitle = document.getElementById('modalDateTitle');
+    const noteInput = document.getElementById('noteInput');
+
+    let currentSelectedDay = null;
+    let currentSelectedMood = '🥰';
+
+    // LocalStorage'dan kayıtlı verileri okuma
+    let journalData = JSON.parse(localStorage.getItem('sage_journal')) || {};
+
+    function renderCalendar() {
+      daysGrid.innerHTML = '';
+      const totalDays = 31; // Örnek ay görünümü
+
+      for (let day = 1; day <= totalDays; day++) {
+        const cell = document.createElement('div');
+        cell.className = 'day-cell';
+        
+        const dayNumber = document.createElement('span');
+        dayNumber.textContent = day;
+        cell.appendChild(dayNumber);
+
+        // Eğer daha önce bu güne kayıt yapılmışsa göster
+        if (journalData[day]) {
+          const moodIcon = document.createElement('span');
+          moodIcon.className = 'mood-icon';
+          moodIcon.textContent = journalData[day].mood;
+          cell.appendChild(moodIcon);
+        }
+
+        cell.onclick = () => openModal(day);
+        daysGrid.appendChild(cell);
+      }
+    }
+
+    function openModal(day) {
+      currentSelectedDay = day;
+      modalDateTitle.textContent = `Gün ${day} • Ruh Hali & Not 🌸`;
+      
+      if (journalData[day]) {
+        currentSelectedMood = journalData[day].mood;
+        noteInput.value = journalData[day].note;
+      } else {
+        currentSelectedMood = '🥰';
+        noteInput.value = '';
+      }
+
+      highlightSelectedMood();
+      modalOverlay.style.display = 'flex';
+    }
+
+    function closeModal() {
+      modalOverlay.style.display = 'none';
+    }
+
+    function selectMood(mood) {
+      currentSelectedMood = mood;
+      highlightSelectedMood();
+    }
+
+    function highlightSelectedMood() {
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.textContent === currentSelectedMood);
+      });
+    }
+
+    function saveEntry() {
+      // Veriyi nesne olarak kaydet
+      journalData[currentSelectedDay] = {
+        mood: currentSelectedMood,
+        note: noteInput.value
+      };
+
+      // Tarayıcı hafızasına (localStorage) JSON olarak yaz
+      localStorage.setItem('sage_journal', JSON.stringify(journalData));
+
+      closeModal();
+      renderCalendar();
+    }
+
+    renderCalendar();
+  </script>
+</body>
+</html>

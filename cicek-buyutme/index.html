@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>🌱 Matcha Sanal Çiçek Simülasyonu 🪴</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #e9edc9;
+      background-image: radial-gradient(#ccd5ae 2px, transparent 2px);
+      background-size: 26px 26px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      user-select: none;
+    }
+
+    /* Ana Bahçe Kartı */
+    .garden-card {
+      background: #fefae0;
+      padding: 32px 28px;
+      border-radius: 40px;
+      border: 4px solid #ccd5ae;
+      box-shadow: 0 18px 36px rgba(96, 108, 56, 0.2);
+      width: 400px;
+      text-align: center;
+      position: relative;
+    }
+
+    h2 {
+      margin: 0 0 6px 0;
+      color: #606c38;
+      font-size: 22px;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      background-color: #d4a373;
+      color: #ffffff;
+      padding: 4px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    /* Bitki Sahnesi */
+    .pot-stage {
+      background: linear-gradient(180deg, #ffffff 0%, #faedcd 100%);
+      border: 3px solid #ccd5ae;
+      border-radius: 28px;
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #plant {
+      font-size: 80px;
+      line-height: 1;
+      margin-bottom: 4px;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .grow-anim {
+      animation: stretch 0.5s ease;
+    }
+
+    @keyframes stretch {
+      0% { transform: scale(0.7); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    .pot {
+      font-size: 60px;
+      line-height: 0.8;
+      filter: drop-shadow(0 4px 6px rgba(138, 129, 124, 0.3));
+    }
+
+    #statusMessage {
+      font-size: 14px;
+      font-weight: 600;
+      color: #283618;
+      min-height: 22px;
+      margin-bottom: 16px;
+    }
+
+    /* Durum Barları */
+    .bars-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .bar-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: #606c38;
+    }
+
+    .progress-bg {
+      width: 220px;
+      height: 12px;
+      background-color: #e9edc9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #ccd5ae;
+    }
+
+    .progress-fill {
+      height: 100%;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    #waterFill { background-color: #70e000; }
+    #sunFill { background-color: #ffb703; }
+    #growthFill { background-color: #588157; }
+
+    /* Butonlar */
+    .action-group {
+      display: flex;
+      gap: 12px;
+    }
+
+    .care-btn {
+      flex: 1;
+      padding: 12px 8px;
+      border: none;
+      border-radius: 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.1s ease;
+      color: #ffffff;
+    }
+
+    .btn-water {
+      background-color: #606c38;
+      box-shadow: 0 4px #283618;
+    }
+
+    .btn-sun {
+      background-color: #d4a373;
+      box-shadow: 0 4px #bc6c25;
+    }
+
+    .care-btn:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    .care-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="garden-card">
+    <h2>🌱 Matcha Sukulent Bahçesi 🪴</h2>
+    <div class="phase-badge" id="phaseBadge">Evre 1: Tohum</div>
+
+    <div class="pot-stage">
+      <div id="plant">🌰</div>
+      <div class="pot">🪴</div>
+    </div>
+
+    <div id="statusMessage">Toprak nemli ve hazır, sevgini bekliyor! ✨</div>
+
+    <!-- İlerleme Barları -->
+    <div class="bars-panel">
+      <div class="bar-wrapper">
+        <span>Su 💧</span>
+        <div class="progress-bg"><div id="waterFill" class="progress-fill" style="width: 50%;"></div></div>
+      </div>
+      <div class="bar-wrapper">
+        <span>Güneş ☀️</span>
+        <div class="progress-bg"><div id="sunFill" class="progress-fill" style="width: 50%;"></div></div>
+      </div>
+      <div class="bar-wrapper">
+        <span>Büyüme 🌿</span>
+        <div class="progress-bg"><div id="growthFill" class="progress-fill" style="width: 0%;"></div></div>
+      </div>
+    </div>
+
+    <div class="action-group">
+      <button class="care-btn btn-water" id="btnWater" onclick="addWater()">💧 Sula</button>
+      <button class="care-btn btn-sun" id="btnSun" onclick="addSun()">☀️ Güneş Ver</button>
+    </div>
+  </div>
+
+  <script>
+    // Durum Değişkenleri (State Machine)
+    let water = 50;
+    let sun = 50;
+    let growth = 0;
+    let currentPhase = 0; // 0: Tohum, 1: Filiz, 2: Fidan, 3: Çiçek Açmış
+
+    // Evre Tanımları
+    const phases = [
+      { name: "Evre 1: Tohum 🌰", icon: "🌰", minGrowth: 0 },
+      { name: "Evre 2: Minik Filiz 🌱", icon: "🌱", minGrowth: 25 },
+      { name: "Evre 3: Büyüyen Bitki 🌿", icon: "🌿", minGrowth: 60 },
+      { name: "Evre 4: Sukulent Çiçeği 🌸", icon: "🌺", minGrowth: 100 }
+    ];
+
+    const plantEl = document.getElementById('plant');
+    const phaseBadge = document.getElementById('phaseBadge');
+    const statusMsg = document.getElementById('statusMessage');
+    const waterFill = document.getElementById('waterFill');
+    const sunFill = document.getElementById('sunFill');
+    const growthFill = document.getElementById('growthFill');
+    const btnWater = document.getElementById('btnWater');
+    const btnSun = document.getElementById('btnSun');
+
+    function updateUI() {
+      // Barları sınırla ve görseli güncelle
+      waterFill.style.width = water + '%';
+      sunFill.style.width = sun + '%';
+      growthFill.style.width = growth + '%';
+
+      // Renk uyarıları
+      waterFill.style.backgroundColor = (water < 20 || water > 85) ? '#e63946' : '#52b788';
+      sunFill.style.backgroundColor = (sun < 20 || sun > 85) ? '#e63946' : '#ffb703';
+
+      // Evre Kontrolü (State Transition)
+      for (let i = phases.length - 1; i >= 0; i--) {
+        if (growth >= phases[i].minGrowth) {
+          if (currentPhase !== i) {
+            currentPhase = i;
+            triggerGrowthAnim();
+          }
+          phaseBadge.textContent = phases[i].name;
+          plantEl.textContent = phases[i].icon;
+          break;
+        }
+      }
+
+      // Başarı durumu
+      if (growth >= 100) {
+        statusMsg.textContent = "Tebrikler! Sukulentin muhteşem çiçekler açtı! 🌸✨";
+        btnWater.disabled = true;
+        btnSun.disabled = true;
+      }
+    }
+
+    function triggerGrowthAnim() {
+      plantEl.classList.remove('grow-anim');
+      void plantEl.offsetWidth; // CSS yeniden tetikleme
+      plantEl.classList.add('grow-anim');
+    }
+
+    function addWater() {
+      if (growth >= 100) return;
+      water = Math.min(100, water + 15);
+      checkCare("Suyu verdin, toprak ferahladı! 💧");
+    }
+
+    function addSun() {
+      if (growth >= 100) return;
+      sun = Math.min(100, sun + 15);
+      checkCare("Güneş ışığıyla yapraklar enerji topladı! ☀️");
+    }
+
+    function checkCare(actionNote) {
+      // İdeal aralık: Su ve Güneş %35 ile %75 arasında olmalı
+      if (water >= 35 && water <= 75 && sun >= 35 && sun <= 75) {
+        growth = Math.min(100, growth + 10);
+        statusMsg.textContent = actionNote + " Bitki hızla serpilip büyüyor! 🌿";
+      } else if (water > 80) {
+        statusMsg.textContent = "Dikkat: Toprak fazla sulandı, kökler çürüyebilir! 🌧️";
+      } else if (sun > 80) {
+        statusMsg.textContent = "Dikkat: Fazla güneş yaprakları yakabilir! 🏜️";
+      } else {
+        statusMsg.textContent = actionNote;
+      }
+      updateUI();
+    }
+
+    // Yaşam Döngüsü: Her 3 saniyede bir kaynaklar doğal olarak tükenir
+    setInterval(() => {
+      if (growth >= 100) return;
+
+      water = Math.max(0, water - 4);
+      sun = Math.max(0, sun - 3);
+
+      if (water < 20) {
+        statusMsg.textContent = "Bitkinin yaprakları soluyor, biraz su ver! 🥀";
+      } else if (sun < 20) {
+        statusMsg.textContent = "Bitki gölgede kaldı, biraz güneş ışığı istiyor! 🌥️";
+      }
+
+      updateUI();
+    }, 3000);
+
+    updateUI();
+  </script>
+</body>
+</html>

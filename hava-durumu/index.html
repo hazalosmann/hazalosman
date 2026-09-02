@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>🍑 Şeftali Hava Durumu & Kıyafet Önerici 🌸</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #ffedd8;
+      background-image: radial-gradient(#fedac2 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      user-select: none;
+    }
+
+    /* Ana Kart */
+    .card {
+      background: #ffffff;
+      padding: 32px 28px;
+      border-radius: 36px;
+      box-shadow: 0 16px 36px rgba(249, 115, 22, 0.15);
+      border: 4px solid #fedac2;
+      width: 420px;
+      text-align: center;
+      position: relative;
+    }
+
+    h2 {
+      margin: 0 0 18px 0;
+      color: #ea580c;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Şehir Seçim Menüsü */
+    .select-wrapper {
+      margin-bottom: 22px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      border: 2px solid #fedac2;
+      background-color: #fff7ed;
+      color: #c2410c;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(254, 218, 194, 0.5);
+    }
+
+    select:focus {
+      border-color: #f97316;
+    }
+
+    /* Hava Durumu Ekranı */
+    .weather-display {
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd8 100%);
+      border: 2px solid #fedac2;
+      border-radius: 26px;
+      padding: 20px 15px;
+      margin-bottom: 20px;
+    }
+
+    .weather-icon {
+      font-size: 60px;
+      margin-bottom: 6px;
+      display: inline-block;
+      filter: drop-shadow(0 4px 6px rgba(234, 88, 12, 0.2));
+    }
+
+    .temperature {
+      font-size: 40px;
+      font-weight: 800;
+      color: #ea580c;
+      margin: 0;
+    }
+
+    .weather-desc {
+      font-size: 16px;
+      font-weight: 600;
+      color: #9a3412;
+      margin-top: 4px;
+    }
+
+    /* Kıyafet Tavsiye Kutusu */
+    .outfit-box {
+      background-color: #ffffff;
+      border: 2px dashed #fb923c;
+      border-radius: 20px;
+      padding: 16px 14px;
+      text-align: left;
+    }
+
+    .outfit-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ea580c;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .outfit-desc {
+      font-size: 14px;
+      color: #7c2d12;
+      font-weight: 600;
+      line-height: 1.4;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>🍑 Şeftali Hava Durumu 🌤️</h2>
+
+    <div class="select-wrapper">
+      <select id="citySelect" onchange="fetchWeather()"></select>
+    </div>
+
+    <div class="weather-display">
+      <div class="weather-icon" id="weatherIcon">⏳</div>
+      <div class="temperature" id="tempText">--°C</div>
+      <div class="weather-desc" id="weatherDesc">Hava durumu alınıyor...</div>
+    </div>
+
+    <div class="outfit-box">
+      <div class="outfit-title">🎀 Ne Giymelisin?</div>
+      <p class="outfit-desc" id="outfitText">Lütfen bir şehir seçin.</p>
+    </div>
+  </div>
+
+  <script>
+    // Türkiye'nin 81 İli ve Enlem-Boylam Bilgileri
+    const cities = [
+      { name: "Adana", lat: 37.0, lon: 35.32 }, { name: "Adıyaman", lat: 37.76, lon: 38.27 },
+      { name: "Afyonkarahisar", lat: 38.75, lon: 30.53 }, { name: "Ağrı", lat: 39.71, lon: 43.05 },
+      { name: "Amasya", lat: 40.65, lon: 35.83 }, { name: "Ankara", lat: 39.93, lon: 32.85 },
+      { name: "Antalya", lat: 36.88, lon: 30.70 }, { name: "Artvin", lat: 41.18, lon: 41.81 },
+      { name: "Aydın", lat: 37.84, lon: 27.84 }, { name: "Balıkesir", lat: 39.64, lon: 27.88 },
+      { name: "Bilecik", lat: 40.14, lon: 29.97 }, { name: "Bingöl", lat: 38.88, lon: 40.49 },
+      { name: "Bitlis", lat: 38.40, lon: 42.10 }, { name: "Bolu", lat: 40.73, lon: 31.60 },
+      { name: "Burdur", lat: 37.72, lon: 30.28 }, { name: "Bursa", lat: 40.18, lon: 29.06 },
+      { name: "Çanakkale", lat: 40.15, lon: 26.41 }, { name: "Çankırı", lat: 40.60, lon: 33.61 },
+      { name: "Çorum", lat: 40.54, lon: 34.95 }, { name: "Denizli", lat: 37.77, lon: 29.08 },
+      { name: "Diyarbakır", lat: 37.91, lon: 40.23 }, { name: "Edirne", lat: 41.67, lon: 26.55 },
+      { name: "Elazığ", lat: 38.67, lon: 39.22 }, { name: "Erzincan", lat: 39.74, lon: 39.49 },
+      { name: "Erzurum", lat: 39.90, lon: 41.27 }, { name: "Eskişehir", lat: 39.77, lon: 30.52 },
+      { name: "Gaziantep", lat: 37.06, lon: 37.38 }, { name: "Giresun", lat: 40.91, lon: 38.38 },
+      { name: "Gümüşhane", lat: 40.46, lon: 39.47 }, { name: "Hakkari", lat: 37.57, lon: 43.73 },
+      { name: "Hatay", lat: 36.20, lon: 36.16 }, { name: "Isparta", lat: 37.76, lon: 30.55 },
+      { name: "Mersin", lat: 36.81, lon: 34.64 }, { name: "İstanbul", lat: 41.00, lon: 28.97 },
+      { name: "İzmir", lat: 38.41, lon: 27.12 }, { name: "Kars", lat: 40.60, lon: 43.09 },
+      { name: "Kastamonu", lat: 41.37, lon: 33.77 }, { name: "Kayseri", lat: 38.73, lon: 35.48 },
+      { name: "Kırklareli", lat: 41.73, lon: 27.22 }, { name: "Kırşehir", lat: 39.14, lon: 34.16 },
+      { name: "Kocaeli", lat: 40.76, lon: 29.92 }, { name: "Konya", lat: 37.87, lon: 32.48 },
+      { name: "Kütahya", lat: 39.42, lon: 29.98 }, { name: "Malatya", lat: 38.35, lon: 38.31 },
+      { name: "Manisa", lat: 38.61, lon: 27.42 }, { name: "Kahramanmaraş", lat: 37.57, lon: 36.93 },
+      { name: "Mardin", lat: 37.31, lon: 40.73 }, { name: "Muğla", lat: 37.21, lon: 28.36 },
+      { name: "Muş", lat: 38.74, lon: 41.50 }, { name: "Nevşehir", lat: 38.62, lon: 34.71 },
+      { name: "Niğde", lat: 37.96, lon: 34.68 }, { name: "Ordu", lat: 40.98, lon: 37.87 },
+      { name: "Rize", lat: 41.02, lon: 40.51 }, { name: "Sakarya", lat: 40.77, lon: 30.40 },
+      { name: "Samsun", lat: 41.28, lon: 36.33 }, { name: "Siirt", lat: 37.93, lon: 41.94 },
+      { name: "Sinop", lat: 42.02, lon: 35.15 }, { name: "Sivas", lat: 39.74, lon: 37.01 },
+      { name: "Tekirdağ", lat: 40.97, lon: 27.51 }, { name: "Tokat", lat: 40.31, lon: 36.55 },
+      { name: "Trabzon", lat: 41.00, lon: 39.72 }, { name: "Tunceli", lat: 39.10, lon: 39.54 },
+      { name: "Şanlıurfa", lat: 37.16, lon: 38.79 }, { name: "Uşak", lat: 38.67, lon: 29.40 },
+      { name: "Van", lat: 38.50, lon: 43.37 }, { name: "Yozgat", lat: 39.82, lon: 34.81 },
+      { name: "Zonguldak", lat: 41.45, lon: 31.79 }, { name: "Aksaray", lat: 38.37, lon: 34.03 },
+      { name: "Bayburt", lat: 40.25, lon: 40.22 }, { name: "Karaman", lat: 37.18, lon: 33.22 },
+      { name: "Kırıkkale", lat: 39.84, lon: 33.51 }, { name: "Batman", lat: 37.88, lon: 41.12 },
+      { name: "Şırnak", lat: 37.51, lon: 42.46 }, { name: "Bartın", lat: 41.63, lon: 32.33 },
+      { name: "Ardahan", lat: 41.11, lon: 42.70 }, { name: "Iğdır", lat: 39.92, lon: 44.04 },
+      { name: "Yalova", lat: 40.65, lon: 29.27 }, { name: "Karabük", lat: 41.20, lon: 32.62 },
+      { name: "Kilis", lat: 36.71, lon: 37.11 }, { name: "Osmaniye", lat: 37.07, lon: 36.24 },
+      { name: "Düzce", lat: 40.84, lon: 31.16 }
+    ];
+
+    const selectEl = document.getElementById('citySelect');
+    const weatherIcon = document.getElementById('weatherIcon');
+    const tempText = document.getElementById('tempText');
+    const weatherDesc = document.getElementById('weatherDesc');
+    const outfitText = document.getElementById('outfitText');
+
+    // Şehirleri alfabetik dizip dropdown'a doldur
+    cities.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+    cities.forEach((city, index) => {
+      const opt = document.createElement('option');
+      opt.value = index;
+      opt.textContent = city.name;
+      selectEl.appendChild(opt);
+    });
+
+    // WMO Kodlarını Açıklama ve İkonlara Dönüştürme
+    function parseWeatherCode(code) {
+      if (code === 0) return { desc: "Açık ve Güneşli", icon: "☀️" };
+      if ([1, 2, 3].includes(code)) return { desc: "Parçalı Bulutlu", icon: "🌤️" };
+      if ([45, 48].includes(code)) return { desc: "Sisli", icon: "🌫️" };
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return { desc: "Yağmurlu", icon: "🌧️" };
+      if ([71, 73, 75, 85, 86].includes(code)) return { desc: "Karlı", icon: "❄️" };
+      if ([95, 96, 99].includes(code)) return { desc: "Gök Gürültülü Fırtına", icon: "⛈️" };
+      return { desc: "Bulutlu", icon: "☁️" };
+    }
+
+    // Kıyafet Tavsiyesi Algoritması
+    function getOutfitAdvice(temp, weatherDesc) {
+      let advice = "";
+      if (weatherDesc.includes("Yağmurlu") || weatherDesc.includes("Fırtına")) {
+        advice = "Şemsiyeni yanına almayı unutma ☔. Su geçirmeyen sevimli botlarını ve şık bir trençkot giyebilirsin! 🌸";
+      } else if (weatherDesc.includes("Karlı") || temp <= 5) {
+        advice = "Hava oldukça soğuk! ❄️ Kalın peluş montunu, pastel tonlu atkını ve sevimli bereni takmalısın. 🧣";
+      } else if (temp > 5 && temp <= 15) {
+        advice = "Tatlı bir serinlik var 🍂. Şeftali rengi bir hırka veya triko kazak tam bu hava için uygun! 🧶";
+      } else if (temp > 15 && temp <= 23) {
+        advice = "Hava çok keyifli 🌷. Kot ceket veya hafif bir sweatshirt giyip rahat spor ayakkabılarını seçebilirsin. ✨";
+      } else {
+        advice = "Güneş parlıyor! ☀️ İnce tişörtler, uçuşan elbiseler ve güneş gözlüğünle güne hazırsın! 🕶️🍑";
+      }
+      return advice;
+    }
+
+    // Gerçek Zamanlı API İsteği
+    async function fetchWeather() {
+      const selectedCity = cities[selectEl.value];
+      weatherDesc.textContent = "Yükleniyor...";
+      tempText.textContent = "--°C";
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${selectedCity.lat}&longitude=${selectedCity.lon}&current_weather=true`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const temp = Math.round(data.current_weather.temperature);
+        const code = data.current_weather.weathercode;
+        const weatherInfo = parseWeatherCode(code);
+
+        weatherIcon.textContent = weatherInfo.icon;
+        tempText.textContent = `${temp}°C`;
+        weatherDesc.textContent = weatherInfo.desc;
+        outfitText.textContent = getOutfitAdvice(temp, weatherInfo.desc);
+      } catch (err) {
+        weatherDesc.textContent = "Veri alınamadı 😿";
+        outfitText.textContent = "İnternet bağlantını kontrol edebilirsin.";
+      }
+    }
+
+    // Sayfa ilk açıldığında ilk şehri yükle
+    fetchWeather();
+  </script>
+</body>
+</html>

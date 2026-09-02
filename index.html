@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌸 Pastel Odam • Projelerim ✨</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 14px;
+      min-height: 100vh;
+      background-color: #fcf6bd;
+      background-image: 
+        radial-gradient(#ffd6a5 2px, transparent 2px),
+        radial-gradient(#ffadad 2px, #fcf6bd 2px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #594a4e;
+    }
+
+    .top-banner {
+      background: rgba(255, 255, 255, 0.92);
+      padding: 16px 24px;
+      border-radius: 26px;
+      border: 3px solid #ffcad4;
+      box-shadow: 0 10px 25px rgba(255, 173, 173, 0.35);
+      text-align: center;
+      margin-bottom: 24px;
+      backdrop-filter: blur(5px);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .top-banner h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #d90429;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .top-banner p {
+      margin: 4px 0 0 0;
+      color: #9a8c98;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .dashboard-grid {
+      width: 100%;
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      padding-bottom: 30px;
+    }
+
+    .app-card {
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.06);
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 3px solid transparent;
+    }
+
+    .app-card:active {
+      transform: scale(0.96);
+    }
+
+    .app-card .icon {
+      font-size: 42px;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+    }
+
+    .app-card h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .app-card p {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.85;
+      line-height: 1.35;
+    }
+
+    .app-tag {
+      margin-top: 12px;
+      padding: 3px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.6);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .theme-pink { background: #ffccd5; border-color: #ffb3c1; color: #800f2f; }
+    .theme-peach { background: #ffe5d9; border-color: #fedac2; color: #9a3412; }
+    .theme-yellow { background: #fefae0; border-color: #faedcd; color: #854d0e; }
+    .theme-green { background: #d8f3dc; border-color: #b7e4c7; color: #2d6a4f; }
+    .theme-blue { background: #e0f2fe; border-color: #bae6fd; color: #0369a1; }
+    .theme-purple { background: #f3e8ff; border-color: #e9d5ff; color: #6b21a8; }
+    .theme-matcha { background: #e9edc9; border-color: #ccd5ae; color: #414833; }
+    .theme-rose { background: #f7e1d7; border-color: #eac4d5; color: #6d3844; }
+
+    /* Açılır Pencere */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(89, 74, 78, 0.6);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .modal-window {
+      background: #ffffff;
+      width: 88vw;
+      height: 92vh;
+      border-radius: 30px;
+      border: 4px solid #ffccd5;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: zoomIn 0.2s ease-out;
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      background: #fff0f3;
+      padding: 10px 18px;
+      height: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #ffccd5;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #c9184a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .close-btn {
+      background: #ff4d6d;
+      color: #fff;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      flex: 1;
+      width: 100%;
+      height: calc(100% - 48px);
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* TELEFON (MOBİL SAFARI) İÇİN ÖZEL BOYUTLANDIRMA */
+    @media (max-width: 600px) {
+      .modal-window {
+        width: 94vw;
+        height: 94vh;
+        border-radius: 24px;
+      }
+
+      /* Oyunları telefon ekranına sığacak şekilde tam ölçekle */
+      iframe {
+        width: 122%;
+        height: 122%;
+        transform: scale(0.82);
+        transform-origin: top left;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-banner">
+    <h1>🌸 Pastel Web Dünyam 🍰</h1>
+    <p>Oynamak veya keşfetmek istediğin köşeye tıkla ✨</p>
+  </header>
+
+  <main class="dashboard-grid">
+    <div class="app-card theme-pink" onclick="openProject('hesapmakinasi/index.html', '🌸 Pembe Hesap Makinesi')">
+      <div class="icon">🧮</div>
+      <h3>Hesap Makinesi</h3>
+      <p>Tatlı pembe renklerle şirin bir matematik köşesi</p>
+      <span class="app-tag">Temel DOM</span>
+    </div>
+
+    <div class="app-card theme-peach" onclick="openProject('tas-kagit-makas/index.html', '✂️ Taş Kağıt Makas')">
+      <div class="icon">✌️</div>
+      <h3>Taş Kağıt Makas</h3>
+      <p>Bilgisayara meydan oku ve skorunu yükselt</p>
+      <span class="app-tag">Algoritma</span>
+    </div>
+
+    <div class="app-card theme-pink" onclick="openProject('cilek-yakalama/index.html', '🍓 Çilek & Kalp Yakalama')">
+      <div class="icon">🍓</div>
+      <h3>Çilek Yakalama</h3>
+      <p>Gökten düşen meyveleri sepete topla, bombalara dikkat!</p>
+      <span class="app-tag">Oyun Döngüsü</span>
+    </div>
+
+    <div class="app-card theme-rose" onclick="openProject('sanal-bebek/index.html', '🐰 Sanal Bebek Pamuk')">
+      <div class="icon">🐰</div>
+      <h3>Sanal Bebek</h3>
+      <p>Pamuk ile ilgilen; besle, oyun oyna ve uyut</p>
+      <span class="app-tag">Durum Simülasyonu</span>
+    </div>
+
+    <div class="app-card theme-yellow" onclick="openProject('hafiza-oyunu/index.html', '🍯 Sarı Hafıza Kartları')">
+      <div class="icon">🃏</div>
+      <h3>Hafıza Kartları</h3>
+      <p>Tereyağı sarısı kartları 3D çevir ve eşleri bul</p>
+      <span class="app-tag">CSS 3D & Dizi</span>
+    </div>
+
+    <div class="app-card theme-purple" onclick="openProject('sans-kurabiyesi/index.html', '🥠 Şans Kurabiyesi Kırma')">
+      <div class="icon">🥠</div>
+      <h3>Şans Kurabiyesi</h3>
+      <p>Kurabiyeyi kır, günün falı ve uğurlu rengini al</p>
+      <span class="app-tag">Animasyon</span>
+    </div>
+
+    <div class="app-card theme-peach" onclick="openProject('hava-durumu/index.html', '🍑 81 İl Hava Durumu')">
+      <div class="icon">🌤️</div>
+      <h3>Şeftali Hava Durumu</h3>
+      <p>81 ilin canlı havasına göre tatlı kıyafet önerileri</p>
+      <span class="app-tag">Canlı API</span>
+    </div>
+
+    <div class="app-card theme-blue" onclick="openProject('gokyuzu-piyano/index.html', '☁️ Gökyüzü Piyanosu')">
+      <div class="icon">🎹</div>
+      <h3>Müzik Kutusu</h3>
+      <p>Bulutların üzerinde kendi ezgilerini çal</p>
+      <span class="app-tag">Web Audio API</span>
+    </div>
+
+    <div class="app-card theme-matcha" onclick="openProject('gunluk-takvim/index.html', '🍵 Ruh Hali Takvimi')">
+      <div class="icon">🗓️</div>
+      <h3>Adaçayı Takvim</h3>
+      <p>Günün modunu kaydet, tarayıcı hafızasında sakla</p>
+      <span class="app-tag">LocalStorage</span>
+    </div>
+
+    <div class="app-card theme-rose" onclick="openProject('daktilo-alinti/index.html', '🥀 Gül Kurusu Daktilo')">
+      <div class="icon">📜</div>
+      <h3>Gül Kurusu Daktilo</h3>
+      <p>Sabahattin Ali & Nâzım Hikmet dizeleri daktilo sesiyle</p>
+      <span class="app-tag">Metin Efekti</span>
+    </div>
+
+    <div class="app-card theme-green" onclick="openProject('cicek-buyutme/index.html', '🌱 Sukulent Büyütme')">
+      <div class="icon">🪴</div>
+      <h3>Çiçek Büyütme</h3>
+      <p>Tohumdan sukulente; su ve güneş vererek büyüt</p>
+      <span class="app-tag">Aşamalı Mantık</span>
+    </div>
+
+    <div class="app-card theme-green" onclick="openProject('piksel-cizim/index.html', '🎨 Mint Piksel Çizim')">
+      <div class="icon">🎨</div>
+      <h3>Piksel Defteri</h3>
+      <p>Pastel mint renklerle piksel çizim yap ve PNG olarak indir</p>
+      <span class="app-tag">Canvas Çizim</span>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Proje Başlığı</div>
+        <button class="close-btn" onclick="closeProject()">✕</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="projectIframe" src="" scrolling="no"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const projectIframe = document.getElementById('projectIframe');
+
+    function openProject(path, title) {
+      modalTitle.textContent = title;
+      projectIframe.src = path;
+      modalOverlay.style.display = 'flex';
+    }
+
+    function closeProject() {
+      modalOverlay.style.display = 'none';
+      projectIframe.src = '';
+    }
+
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) {
+        closeProject();
+      }
+    });
+  </script>
+</body>
+</html>
