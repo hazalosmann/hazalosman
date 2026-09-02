@@ -120,7 +120,7 @@
     .theme-matcha { background: #e9edc9; border-color: #ccd5ae; color: #414833; }
     .theme-rose { background: #f7e1d7; border-color: #eac4d5; color: #6d3844; }
 
-    /* Açılır Pencere */
+    /* Açılır Pencere Katmanı */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -196,6 +196,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      position: relative;
     }
 
     iframe {
@@ -205,20 +206,21 @@
       display: block;
     }
 
-    /* TELEFON (MOBİL SAFARI) İÇİN ÖZEL BOYUTLANDIRMA */
+    /* TELEFON İÇİN MERKEZİ VE TAM ORANTILI GÖRÜNÜM */
     @media (max-width: 600px) {
       .modal-window {
-        width: 94vw;
-        height: 94vh;
-        border-radius: 24px;
+        width: 95vw;
+        height: 88vh;
+        border-radius: 26px;
       }
 
-      /* Oyunları telefon ekranına sığacak şekilde tam ölçekle */
+      /* Sayfayı tam merkeze kilitler, sağdaki beyaz boşluğu yok eder */
       iframe {
-        width: 122%;
-        height: 122%;
+        width: 440px;
+        height: 640px;
         transform: scale(0.82);
-        transform-origin: top left;
+        transform-origin: center center;
+        flex-shrink: 0;
       }
     }
   </style>
