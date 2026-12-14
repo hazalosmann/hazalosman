@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beşiktaş 2048</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 25px 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(90deg, #080808 50%, #fff 50%);
+    color: #222;
+}
+
+.container {
+    width: 100%;
+    max-width: 440px;
+    background: #343434;
+    border-radius: 25px;
+    padding: 22px;
+    text-align: center;
+    border: 4px solid white;
+    box-shadow: 0 15px 45px #0005;
+}
+
+.logo {
+    width: 76px;
+    height: 110px;
+    object-fit: contain;
+    margin-bottom: 5px;
+}
+
+h1 {
+    font-size: 30px;
+    letter-spacing: 2px;
+    margin: 3px 0;
+    color: #fff;
+}
+
+h1 span { color: #d71920; }
+
+.subtitle {
+    color: #d0d0d0;
+    font-size: 13px;
+    margin: 8px 0 20px;
+}
+
+.divider {
+    width: 65px;
+    height: 4px;
+    background: #d71920;
+    border-radius: 5px;
+    margin: 12px auto 18px;
+}
+
+.scores {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.score-box {
+    flex: 1;
+    background: #171717;
+    color: white;
+    padding: 12px;
+    border-radius: 13px;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.score-box strong {
+    display: block;
+    font-size: 24px;
+    margin-top: 5px;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.restart {
+    background: #d71920;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.surprise-button {
+    background: white;
+    color: #171717;
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    border: 2px solid #d71920;
+}
+
+.board {
+    background: #454545;
+    padding: 9px;
+    border-radius: 15px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    touch-action: none;
+}
+
+.cell {
+    aspect-ratio: 1;
+    background: #666;
+    border-radius: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(20px, 6vw, 33px);
+    font-weight: bold;
+    color: white;
+    transition: background .12s;
+}
+
+.v2 { background: #fff; color: #333; }
+.v4 { background: #e8e4dc; color: #333; }
+.v8 { background: #f5c58a; color: #573b1d; }
+.v16 { background: #f2a66c; color: white; }
+.v32 { background: #e87955; color: white; }
+.v64 { background: #d94b43; color: white; }
+.v128 { background: #f0d66d; color: #4a3b13; }
+.v256 { background: #e9c34e; color: #4a3b13; }
+.v512 { background: #d6aa36; color: white; }
+.v1024 { background: #b7a5cf; color: white; }
+
+.v2048 {
+    background: #d71920;
+    color: white;
+    box-shadow: 0 0 15px #d7192080;
+}
+
+.info {
+    font-size: 12px;
+    color: #d0d0d0;
+    line-height: 1.7;
+    margin-top: 16px;
+}
+
+.footer {
+    color: #bdbdbd;
+    font-size: 11px;
+    margin-top: 12px;
+    letter-spacing: 2px;
+}
+
+.overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000c;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 5;
+}
+
+.message {
+    background: #f7f5f0;
+    border-radius: 20px;
+    padding: 30px 22px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    border: 3px solid #d71920;
+    color: #222;
+}
+
+.message h2 { color: #d71920; }
+
+.message p {
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+.message button {
+    background: #171717;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+@media(max-width: 360px) {
+    .container { padding: 13px; }
+    h1 { font-size: 25px; }
+    .board { gap: 5px; padding: 6px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <img
+      class="logo"
+      src="https://commons.wikimedia.org/wiki/Special:FilePath/BesiktasJK-Logo.svg"
+      alt="Beşiktaş arması"
+    >
+
+    <h1>BEŞİKTAŞ <span>2048</span></h1>
+    <p class="subtitle">EMİRCAN 🖤🤍</p>
+
+    <div class="divider"></div>
+
+    <div class="scores">
+        <div class="score-box">
+            SKOR
+            <strong id="score">0</strong>
+        </div>
+
+        <div class="score-box">
+            EN İYİ
+            <strong id="best">0</strong>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button class="restart" onclick="newGame()">YENİ OYUN ↻</button>
+    </div>
+
+    <div class="buttons">
+        <button class="surprise-button" onclick="openSurprise()">
+            SÜRPRİZİ GÖR AŞKIM ❤️
+        </button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <p class="info">
+        Ok tuşlarıyla veya parmağını kaydırarak oyna.
+        <br>
+        Aynı sayıları birleştir ve 2048'e ulaş!
+    </p>
+
+    <div class="footer">BEŞİKTAŞ JK • 1903</div>
+
+</div>
+
+<div class="overlay" id="winOverlay">
+    <div class="message">
+        <h2>🏆 2048! 🖤🤍</h2>
+        <p>
+            Tebrikler sevgilim! ❤️
+            <br><br>
+            Bu oyunda 2048'e ulaştın.
+            Ama benim için en güzel sayı sensin.
+            <br><br>
+            İyi ki varsın. Seni çok seviyorum!
+        </p>
+        <button onclick="closeWin()">DEVAM ET</button>
+    </div>
+</div>
+
+<div class="overlay" id="surpriseOverlay">
+    <div class="message">
+        <h2>🖤🤍 İYİ Kİ VARSIN 🤍🖤</h2>
+        <p>
+            
+            <br><br>
+            ❤️❤️❤️❤️❤️❤️❤️
+            <br><br>
+            <strong>SENİ ÇOK SEVİYORUM EMİRCAN❤️</strong>
+        </p>
+        <button onclick="closeSurprise()">KAPAT</button>
+    </div>
+</div>
+
+<div class="overlay" id="gameOver">
+    <div class="message">
+        <h2>OYUN BİTTİ!</h2>
+        <p>Bu sefer olmadı. Bir daha dene! 🖤</p>
+        <button onclick="newGame()">TEKRAR OYNA</button>
+    </div>
+</div>
+
+<script>
+const boardElement = document.getElementById("board");
+const scoreElement = document.getElementById("score");
+const bestElement = document.getElementById("best");
+
+let board = [];
+let score = 0;
+let best = Number(localStorage.getItem("bjk2048best")) || 0;
+let won = false;
+let touchX = 0;
+let touchY = 0;
+
+bestElement.textContent = best;
+
+function newGame() {
+    board = Array.from({length: 4}, () => Array(4).fill(0));
+    score = 0;
+    won = false;
+
+    document.getElementById("winOverlay").style.display = "none";
+    document.getElementById("gameOver").style.display = "none";
+
+    addTile();
+    addTile();
+    drawBoard();
+}
+
+function addTile() {
+    let empty = [];
+
+    for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+            if (board[r][c] === 0) empty.push({r, c});
+        }
+    }
+
+    if (!empty.length) return;
+
+    const spot = empty[Math.floor(Math.random() * empty.length)];
+    board[spot.r][spot.c] = Math.random() < 0.9 ? 2 : 4;
+}
+
+function drawBoard() {
+    boardElement.innerHTML = "";
+
+    board.flat().forEach(value => {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+
+        if (value) {
+            cell.textContent = value;
+            cell.classList.add("v" + value);
+        }
+
+        boardElement.appendChild(cell);
+    });
+
+    scoreElement.textContent = score;
+    bestElement.textContent = best;
+}
+
+function slide(row) {
+    const numbers = row.filter(v => v !== 0);
+    const result = [];
+    let gained = 0;
+
+    for (let i = 0; i < numbers.length; i++) {
+        if (numbers[i] === numbers[i + 1]) {
+            const merged = numbers[i] * 2;
+            result.push(merged);
+            gained += merged;
+            i++;
+        } else {
+            result.push(numbers[i]);
+        }
+    }
+
+    while (result.length < 4) result.push(0);
+
+    return {result, gained};
+}
+
+function move(direction) {
+    const previous = JSON.stringify(board);
+    let gainedTotal = 0;
+
+    if (direction === "left" || direction === "right") {
+        for (let r = 0; r < 4; r++) {
+            let row = [...board[r]];
+
+            if (direction === "right") row.reverse();
+
+            const moved = slide(row);
+            gainedTotal += moved.gained;
+
+            if (direction === "right") moved.result.reverse();
+
+            board[r] = moved.result;
+        }
+    } else {
+        for (let c = 0; c < 4; c++) {
+            let column = board.map(row => row[c]);
+
+            if (direction === "down") column.reverse();
+
+            const moved = slide(column);
+            gainedTotal += moved.gained;
+
+            if (direction === "down") moved.result.reverse();
+
+            for (let r = 0; r < 4; r++) {
+                board[r][c] = moved.result[r];
+            }
+        }
+    }
+
+    if (previous !== JSON.stringify(board)) {
+        score += gainedTotal;
+
+        if (score > best) {
+            best = score;
+            localStorage.setItem("bjk2048best", best);
+        }
+
+        addTile();
+        drawBoard();
+
+        if (!won && board.some(row => row.includes(2048))) {
+            won = true;
+            document.getElementById("winOverlay").style.display = "flex";
+        }
+
+        if (isGameOver()) {
+            document.getElementById("gameOver").style.display = "flex";
+        }
+    }
+}
+
+function isGameOver() {
+    for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+            if (board[r][c] === 0) return false;
+
+            if (c < 3 && board[r][c] === board[r][c + 1]) return false;
+            if (r < 3 && board[r][c] === board[r + 1][c]) return false;
+        }
+    }
+
+    return true;
+}
+
+document.addEventListener("keydown", event => {
+    const keys = {
+        ArrowLeft: "left",
+        ArrowRight: "right",
+        ArrowUp: "up",
+        ArrowDown: "down"
+    };
+
+    if (keys[event.key]) {
+        event.preventDefault();
+        move(keys[event.key]);
+    }
+});
+
+boardElement.addEventListener("touchstart", event => {
+    touchX = event.changedTouches[0].clientX;
+    touchY = event.changedTouches[0].clientY;
+}, {passive: true});
+
+boardElement.addEventListener("touchend", event => {
+    const dx = event.changedTouches[0].clientX - touchX;
+    const dy = event.changedTouches[0].clientY - touchY;
+
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+        move(dx > 0 ? "right" : "left");
+    } else {
+        move(dy > 0 ? "down" : "up");
+    }
+}, {passive: true});
+
+function closeWin() {
+    document.getElementById("winOverlay").style.display = "none";
+}
+
+function openSurprise() {
+    document.getElementById("surpriseOverlay").style.display = "flex";
+}
+
+function closeSurprise() {
+    document.getElementById("surpriseOverlay").style.display = "none";
+}
+
+newGame();
+</script>
+
+</body>
+</html>
